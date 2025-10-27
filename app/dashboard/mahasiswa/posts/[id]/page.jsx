@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Heart, ArrowLeft, FileText, MapPin, Calendar, Eye, Users, CheckCircle, AlertCircle, Edit, Trash2 } from 'lucide-react';
+import { Heart, ArrowLeft, FileText, MapPin, Calendar, Eye, Users, CheckCircle, AlertCircle, Edit, Trash2, Image as ImageIcon, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -10,6 +10,7 @@ export default function PostDetailPage({ params }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [post, setPost] = useState(null);
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [toast, setToast] = useState({ visible: false, type: 'success', message: '' });
   const showToast = (message, type = 'success') => {
     setToast({ visible: true, type, message });
@@ -37,7 +38,27 @@ export default function PostDetailPage({ params }) {
         postedDate: '2024-01-15',
         matchedWith: null,
         viewCount: 24,
-        interestedCount: 3
+        interestedCount: 3,
+        examplePhotos: [
+          {
+            id: 1,
+            url: '/img/dental-case-1.svg',
+            name: 'Karies Profunda - Sebelum',
+            description: 'Contoh kasus karies profunda pada gigi geraham yang dibutuhkan'
+          },
+          {
+            id: 2,
+            url: '/img/dental-case-2.svg',
+            name: 'Hasil Tambal Gigi',
+            description: 'Contoh hasil perawatan yang akan dilakukan'
+          },
+          {
+            id: 3,
+            url: '/img/dental-case-3.svg',
+            name: 'Kondisi Ideal',
+            description: 'Kondisi gigi yang diharapkan setelah perawatan'
+          }
+        ]
       };
 
       setPost(dummy);
@@ -227,6 +248,40 @@ export default function PostDetailPage({ params }) {
                 </div>
               </div>
             </div>
+
+            {/* Example Photos */}
+            {post.examplePhotos && post.examplePhotos.length > 0 && (
+              <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
+                  <ImageIcon className="w-5 h-5 mr-2 text-blue-600" />
+                  Foto Contoh Kasus
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {post.examplePhotos.map((photo) => (
+                    <div key={photo.id} className="group cursor-pointer" onClick={() => setSelectedPhoto(photo)}>
+                      <div className="relative overflow-hidden rounded-lg border border-gray-200 hover:border-blue-300 transition">
+                        <img
+                          src={photo.url}
+                          alt={photo.name}
+                          className="w-full h-32 object-cover group-hover:scale-105 transition duration-300"
+                          onError={(e) => {
+                            e.target.src = '/img/placeholder-dental.svg';
+                          }}
+                        />
+                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition duration-300"></div>
+                      </div>
+                      <div className="mt-2">
+                        <h4 className="text-sm font-medium text-gray-900">{photo.name}</h4>
+                        <p className="text-xs text-gray-600 mt-1">{photo.description}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500 mt-3">
+                  Foto-foto ini menunjukkan contoh kasus yang dibutuhkan atau hasil perawatan yang akan dilakukan
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Right: Lokasi & Jadwal */}
@@ -290,6 +345,32 @@ export default function PostDetailPage({ params }) {
           </Link>
         </div>
       </div>
+
+      {/* Photo Modal */}
+      {selectedPhoto && (
+        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4" onClick={() => setSelectedPhoto(null)}>
+          <div className="relative max-w-4xl max-h-full" onClick={(e) => e.stopPropagation()}>
+            <button
+              onClick={() => setSelectedPhoto(null)}
+              className="absolute -top-10 right-0 text-white hover:text-gray-300 transition"
+            >
+              <X className="w-8 h-8" />
+            </button>
+            <img
+              src={selectedPhoto.url}
+              alt={selectedPhoto.name}
+              className="max-w-full max-h-full object-contain rounded-lg"
+              onError={(e) => {
+                e.target.src = '/img/placeholder-dental.svg';
+              }}
+            />
+            <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white p-4 rounded-b-lg">
+              <h3 className="font-medium">{selectedPhoto.name}</h3>
+              <p className="text-sm text-gray-300 mt-1">{selectedPhoto.description}</p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
   {toast.visible && (

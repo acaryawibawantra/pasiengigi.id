@@ -1,11 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { Heart, ArrowLeft, FileText, MapPin, Calendar, Users, CheckCircle, AlertCircle } from 'lucide-react';
+import { Heart, ArrowLeft, FileText, MapPin, Calendar, Users, CheckCircle, AlertCircle, Upload, X, Image as ImageIcon } from 'lucide-react';
 import Link from 'next/link';
 
 export default function CreatePostPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // State untuk 3 kategori foto terpisah
+  const [diseaseExamplePhotos, setDiseaseExamplePhotos] = useState([]); // Foto contoh penyakit
+  const [patientConditionPhotos, setPatientConditionPhotos] = useState([]); // Foto kondisi gigi pasien
+  const [treatmentResultPhotos, setTreatmentResultPhotos] = useState([]); // Foto hasil setelah perawatan
   const [formData, setFormData] = useState({
     title: '',
     needCase: '',
@@ -38,6 +42,73 @@ export default function CreatePostPage() {
     }
   };
 
+  // Fungsi untuk menangani upload foto berdasarkan kategori
+  const handlePhotoChange = (e, category) => {
+    const files = Array.from(e.target.files);
+    
+    // Tentukan state dan setter berdasarkan kategori
+    let currentPhotos, setPhotos, maxLimit;
+    switch(category) {
+      case 'disease':
+        currentPhotos = diseaseExamplePhotos;
+        setPhotos = setDiseaseExamplePhotos;
+        maxLimit = 3;
+        break;
+      case 'condition':
+        currentPhotos = patientConditionPhotos;
+        setPhotos = setPatientConditionPhotos;
+        maxLimit = 5;
+        break;
+      case 'result':
+        currentPhotos = treatmentResultPhotos;
+        setPhotos = setTreatmentResultPhotos;
+        maxLimit = 3;
+        break;
+      default:
+        return;
+    }
+    
+    // Check if adding new files would exceed the limit
+    if (currentPhotos.length + files.length > maxLimit) {
+      alert(`Maksimal ${maxLimit} foto untuk kategori ini`);
+      return;
+    }
+    
+    files.forEach(file => {
+      // Check file size (5MB limit)
+      if (file.size > 5 * 1024 * 1024) {
+        alert(`File ${file.name} terlalu besar. Maksimal 5MB per file.`);
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotos(prev => [...prev, {
+          id: Date.now() + Math.random(),
+          file: file,
+          preview: reader.result,
+          name: file.name
+        }]);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  // Fungsi untuk menghapus foto berdasarkan kategori
+  const handleRemovePhoto = (photoId, category) => {
+    switch(category) {
+      case 'disease':
+        setDiseaseExamplePhotos(prev => prev.filter(photo => photo.id !== photoId));
+        break;
+      case 'condition':
+        setPatientConditionPhotos(prev => prev.filter(photo => photo.id !== photoId));
+        break;
+      case 'result':
+        setTreatmentResultPhotos(prev => prev.filter(photo => photo.id !== photoId));
+        break;
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -45,11 +116,14 @@ export default function CreatePostPage() {
     // Simulate API call
     setTimeout(() => {
       console.log('Form Data:', formData);
+      console.log('Disease Example Photos:', diseaseExamplePhotos);
+      console.log('Patient Condition Photos:', patientConditionPhotos);
+      console.log('Treatment Result Photos:', treatmentResultPhotos);
       alert('Posting berhasil dibuat! Pasien akan melihat kebutuhan Anda di dashboard mereka.');
       setIsSubmitting(false);
       // Redirect ke my-posts
       // router.push('/dashboard/mahasiswa/my-posts');
-    }, 500);
+    }, 1500);
   };
 
   const caseTypes = [
@@ -265,6 +339,185 @@ export default function CreatePostPage() {
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                 placeholder="Informasi tambahan yang perlu diketahui pasien"
               />
+            </div>
+
+            {/* Photo Upload Sections - 3 Categories */}
+            <div className="space-y-6">
+              <h3 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-2">
+                <ImageIcon className="w-5 h-5 inline mr-2" />
+                Upload Foto Kasus
+              </h3>
+
+              {/* 1. Foto Contoh Penyakit */}
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                <label className="block text-sm font-medium text-red-800 mb-2">
+                  1. Foto Contoh Penyakit <span className="text-red-600 font-normal">(Opsional, Maks 3 foto)</span>
+                </label>
+                <p className="text-xs text-red-700 mb-3">
+                  Upload foto referensi penyakit atau kondisi yang ingin Anda tangani.
+                </p>
+                
+                <div className="border-2 border-dashed border-red-300 rounded-lg p-4 text-center hover:border-red-400 transition">
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={(e) => handlePhotoChange(e, 'disease')}
+                    className="hidden"
+                    id="disease-upload"
+                  />
+                  <label htmlFor="disease-upload" className="cursor-pointer">
+                    <Upload className="w-6 h-6 text-red-400 mx-auto mb-2" />
+                    <p className="text-sm text-red-700 mb-1">
+                      <span className="text-red-600 font-medium">Klik untuk upload</span> atau drag & drop
+                    </p>
+                    <p className="text-xs text-red-600">PNG, JPG, JPEG hingga 5MB per file</p>
+                  </label>
+                </div>
+
+                {diseaseExamplePhotos.length > 0 && (
+                  <div className="mt-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {diseaseExamplePhotos.map((photo) => (
+                        <div key={photo.id} className="group">
+                          <div className="relative overflow-hidden rounded-lg border border-red-300 hover:border-red-400 transition">
+                            <img
+                              src={photo.preview}
+                              alt={photo.name}
+                              className="w-full h-24 object-cover group-hover:scale-105 transition duration-300"
+                              onError={(e) => {
+                                e.target.src = '/img/placeholder-dental.svg';
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePhoto(photo.id, 'disease')}
+                              className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                          <p className="text-xs text-red-700 mt-1 truncate">{photo.name}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* 2. Foto Kondisi Gigi Pasien */}
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                <label className="block text-sm font-medium text-yellow-800 mb-2">
+                  2. Foto Kondisi Gigi Pasien <span className="text-yellow-600 font-normal">(Wajib, Maks 5 foto)</span>
+                </label>
+                <p className="text-xs text-yellow-700 mb-3">
+                  Upload foto kondisi gigi pasien yang bermasalah dan perlu ditangani.
+                </p>
+                
+                <div className="border-2 border-dashed border-yellow-300 rounded-lg p-4 text-center hover:border-yellow-400 transition">
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={(e) => handlePhotoChange(e, 'condition')}
+                    className="hidden"
+                    id="condition-upload"
+                  />
+                  <label htmlFor="condition-upload" className="cursor-pointer">
+                    <Upload className="w-6 h-6 text-yellow-400 mx-auto mb-2" />
+                    <p className="text-sm text-yellow-700 mb-1">
+                      <span className="text-yellow-600 font-medium">Klik untuk upload</span> atau drag & drop
+                    </p>
+                    <p className="text-xs text-yellow-600">PNG, JPG, JPEG hingga 5MB per file</p>
+                  </label>
+                </div>
+
+                {patientConditionPhotos.length > 0 && (
+                  <div className="mt-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {patientConditionPhotos.map((photo) => (
+                        <div key={photo.id} className="group">
+                          <div className="relative overflow-hidden rounded-lg border border-yellow-300 hover:border-yellow-400 transition">
+                            <img
+                              src={photo.preview}
+                              alt={photo.name}
+                              className="w-full h-24 object-cover group-hover:scale-105 transition duration-300"
+                              onError={(e) => {
+                                e.target.src = '/img/placeholder-dental.svg';
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePhoto(photo.id, 'condition')}
+                              className="absolute top-1 right-1 bg-yellow-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                          <p className="text-xs text-yellow-700 mt-1 truncate">{photo.name}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* 3. Foto Hasil Setelah Perawatan */}
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <label className="block text-sm font-medium text-green-800 mb-2">
+                  3. Foto Hasil Setelah Perawatan <span className="text-green-600 font-normal">(Opsional, Maks 3 foto)</span>
+                </label>
+                <p className="text-xs text-green-700 mb-3">
+                  Upload foto hasil perawatan yang diharapkan atau contoh hasil kerja Anda sebelumnya.
+                </p>
+                
+                <div className="border-2 border-dashed border-green-300 rounded-lg p-4 text-center hover:border-green-400 transition">
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={(e) => handlePhotoChange(e, 'result')}
+                    className="hidden"
+                    id="result-upload"
+                  />
+                  <label htmlFor="result-upload" className="cursor-pointer">
+                    <Upload className="w-6 h-6 text-green-400 mx-auto mb-2" />
+                    <p className="text-sm text-green-700 mb-1">
+                      <span className="text-green-600 font-medium">Klik untuk upload</span> atau drag & drop
+                    </p>
+                    <p className="text-xs text-green-600">PNG, JPG, JPEG hingga 5MB per file</p>
+                  </label>
+                </div>
+
+                {treatmentResultPhotos.length > 0 && (
+                  <div className="mt-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {treatmentResultPhotos.map((photo) => (
+                        <div key={photo.id} className="group">
+                          <div className="relative overflow-hidden rounded-lg border border-green-300 hover:border-green-400 transition">
+                            <img
+                              src={photo.preview}
+                              alt={photo.name}
+                              className="w-full h-24 object-cover group-hover:scale-105 transition duration-300"
+                              onError={(e) => {
+                                e.target.src = '/img/placeholder-dental.svg';
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePhoto(photo.id, 'result')}
+                              className="absolute top-1 right-1 bg-green-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                          <p className="text-xs text-green-700 mt-1 truncate">{photo.name}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Info Box */}
