@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { Heart, ArrowLeft, GraduationCap, MapPin, Phone, Mail, MessageCircle, CheckCircle, Building2, Star, Award, Users, Stethoscope, Calendar } from 'lucide-react';
+import { Heart, ArrowLeft, GraduationCap, MapPin, Phone, Mail, MessageCircle, CheckCircle, Building2, Star, Award, Users, Stethoscope, Calendar, Image as ImageIcon, X } from 'lucide-react';
 import Link from 'next/link';
 
 export default function DetailMahasiswaPage({ params }) {
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
+
   // Dummy data (nanti dari backend berdasarkan params.id)
   const mahasiswa = {
     id: params.id || 1,
@@ -28,6 +30,26 @@ export default function DetailMahasiswaPage({ params }) {
     postedDate: '2024-01-15',
     availableDays: ['Senin', 'Rabu', 'Jumat'],
     lastActive: '1 jam yang lalu',
+    examplePhotos: [
+      {
+        id: 1,
+        url: '/img/dental-case-1.svg',
+        name: 'Karies Profunda - Sebelum',
+        description: 'Contoh kasus karies profunda pada gigi geraham'
+      },
+      {
+        id: 2,
+        url: '/img/dental-case-2.svg',
+        name: 'Hasil Tambal Gigi',
+        description: 'Hasil perawatan tambal gigi dengan komposit'
+      },
+      {
+        id: 3,
+        url: '/img/dental-case-3.svg',
+        name: 'Scaling - Sebelum',
+        description: 'Kondisi karang gigi sebelum scaling'
+      }
+    ],
     reviews: [
       {
         id: 1,
@@ -232,6 +254,40 @@ export default function DetailMahasiswaPage({ params }) {
                 </div>
               </div>
 
+              {/* Example Photos */}
+              {mahasiswa.examplePhotos && mahasiswa.examplePhotos.length > 0 && (
+                <div className="mb-6">
+                  <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
+                    <ImageIcon className="w-5 h-5 mr-2 text-teal-600" />
+                    Foto Contoh Kasus
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {mahasiswa.examplePhotos.map((photo) => (
+                      <div key={photo.id} className="group cursor-pointer" onClick={() => setSelectedPhoto(photo)}>
+                        <div className="relative overflow-hidden rounded-lg border border-gray-200 hover:border-teal-300 transition">
+                          <img
+                            src={photo.url}
+                            alt={photo.name}
+                            className="w-full h-32 object-cover group-hover:scale-105 transition duration-300"
+                            onError={(e) => {
+                              e.target.src = '/img/placeholder-dental.svg';
+                            }}
+                          />
+                          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition duration-300"></div>
+                        </div>
+                        <div className="mt-2">
+                          <h4 className="text-sm font-medium text-gray-900">{photo.name}</h4>
+                          <p className="text-xs text-gray-600 mt-1">{photo.description}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-gray-500 mt-3">
+                    Foto-foto ini adalah contoh kasus yang pernah ditangani atau jenis kasus yang dibutuhkan
+                  </p>
+                </div>
+              )}
+
               {/* Info Box */}
               <div className="bg-teal-50 border border-teal-200 rounded-lg p-4 mb-6">
                 <div className="flex items-start">
@@ -287,6 +343,32 @@ export default function DetailMahasiswaPage({ params }) {
           </div>
         </div>
       </div>
+
+      {/* Photo Modal */}
+      {selectedPhoto && (
+        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4" onClick={() => setSelectedPhoto(null)}>
+          <div className="relative max-w-4xl max-h-full" onClick={(e) => e.stopPropagation()}>
+            <button
+              onClick={() => setSelectedPhoto(null)}
+              className="absolute -top-10 right-0 text-white hover:text-gray-300 transition"
+            >
+              <X className="w-8 h-8" />
+            </button>
+            <img
+              src={selectedPhoto.url}
+              alt={selectedPhoto.name}
+              className="max-w-full max-h-full object-contain rounded-lg"
+              onError={(e) => {
+                e.target.src = '/img/placeholder-dental.svg';
+              }}
+            />
+            <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white p-4 rounded-b-lg">
+              <h3 className="font-medium">{selectedPhoto.name}</h3>
+              <p className="text-sm text-gray-300 mt-1">{selectedPhoto.description}</p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

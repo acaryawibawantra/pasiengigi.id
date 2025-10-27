@@ -1,0 +1,15 @@
+<svg width="200" height="128" viewBox="0 0 200 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="128" fill="#FEF2F2"/>
+  <g transform="translate(75, 35)">
+    <!-- Damaged tooth -->
+    <path d="M25 8C30 8 35 12 35 18C35 24 30 28 25 28C20 28 15 24 15 18C15 12 20 8 25 8Z" fill="#EF4444"/>
+    <path d="M25 28C25 35 22 42 18 46C14 50 8 48 8 42C8 36 12 32 18 28C20 26.5 22.5 26.5 25 28Z" fill="#DC2626"/>
+    <path d="M25 28C25 35 28 42 32 46C36 50 42 48 42 42C42 36 38 32 32 28C30 26.5 27.5 26.5 25 28Z" fill="#DC2626"/>
+    <!-- Damage marks -->
+    <circle cx="22" cy="18" r="2" fill="#B91C1C"/>
+    <circle cx="28" cy="20" r="1.5" fill="#B91C1C"/>
+  </g>
+  <text x="100" y="85" text-anchor="middle" fill="#DC2626" font-family="Arial, sans-serif" font-size="10">
+    Karies Profunda - Sebelum
+  </text>
+</svg>
