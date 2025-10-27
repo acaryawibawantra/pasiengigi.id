@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Heart, ArrowLeft, Upload, FileText, AlertCircle, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
+import { FormSkeleton, PageHeaderSkeleton } from '@/components/ui';
 
 export default function CreateComplaintPage() {
+  const [loading, setLoading] = useState(true);
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -73,6 +75,15 @@ export default function CreateComplaintPage() {
     'Lainnya'
   ];
 
+  // Simulate loading
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 300); // 0.3 second loading simulation
+
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-blue-50 py-8 px-5">
       {/* Back Button */}
@@ -88,33 +99,42 @@ export default function CreateComplaintPage() {
 
       <div className="max-w-3xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center space-x-2 mb-4">
-            <Heart className="w-10 h-10 text-teal-500" />
-            <span className="text-3xl font-bold text-teal-600">PasienGigi.id</span>
-          </Link>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Tambah Keluhan Gigi Baru</h1>
-          <p className="text-gray-600">Ceritakan keluhan gigi Anda untuk mendapat perawatan gratis</p>
-        </div>
+        {loading ? (
+          <PageHeaderSkeleton />
+        ) : (
+          <div className="text-center mb-8">
+            <Link href="/" className="inline-flex items-center space-x-2 mb-4">
+              <Heart className="w-10 h-10 text-teal-500" />
+              <span className="text-3xl font-bold text-teal-600">PasienGigi.id</span>
+            </Link>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Tambah Keluhan Gigi Baru</h1>
+            <p className="text-gray-600">Ceritakan keluhan gigi Anda untuk mendapat perawatan gratis</p>
+          </div>
+        )}
 
         {/* Info Banner */}
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
-          <div className="flex items-start">
-            <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
-            <div className="ml-3">
-              <h4 className="text-sm font-medium text-blue-900 mb-1">Tips Agar Cepat Match:</h4>
-              <ul className="text-sm text-blue-700 space-y-1">
-                <li>• Jelaskan keluhan dengan detail</li>
-                <li>• Upload foto kondisi gigi (sangat membantu)</li>
-                <li>• Sebutkan lokasi gigi yang bermasalah</li>
-              </ul>
+        {!loading && (
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+            <div className="flex items-start">
+              <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+              <div className="ml-3">
+                <h4 className="text-sm font-medium text-blue-900 mb-1">Tips Agar Cepat Match:</h4>
+                <ul className="text-sm text-blue-700 space-y-1">
+                  <li>• Jelaskan keluhan dengan detail</li>
+                  <li>• Upload foto kondisi gigi (sangat membantu)</li>
+                  <li>• Sebutkan lokasi gigi yang bermasalah</li>
+                </ul>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Form Card */}
         <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
+          {loading ? (
+            <FormSkeleton />
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-6">
             {/* Complaint Type */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -307,6 +327,7 @@ export default function CreateComplaintPage() {
               </button>
             </div>
           </form>
+          )}
         </div>
 
         {/* Bottom Info */}

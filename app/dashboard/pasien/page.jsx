@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Heart, Search, Filter, MapPin, GraduationCap, Stethoscope, LogOut, LayoutDashboard, FileText, UserCircle, Menu, MessageCircle, Star, Building2, Plus } from 'lucide-react';
 import Link from 'next/link';
+import { CardSkeleton, StatCardSkeleton, PageHeaderSkeleton } from '@/components/ui';
 
 export default function DashboardPasien() {
+  const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
@@ -83,6 +85,15 @@ export default function DashboardPasien() {
     { label: 'Match Bulan Ini', value: '1', color: 'green' },
     { label: 'Riwayat Perawatan', value: '2', color: 'purple' }
   ];
+
+  // Simulate loading
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 500); // 0.5 second loading simulation
+
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -167,12 +178,20 @@ export default function DashboardPasien() {
         <main className="flex-1 px-5 sm:px-6 lg:px-8 py-8">
           {/* Stats Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-8">
-            {stats.map((stat, index) => (
-              <div key={index} className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-                <p className="text-sm text-gray-600 mb-1">{stat.label}</p>
-                <p className={`text-3xl font-bold text-${stat.color}-600`}>{stat.value}</p>
-              </div>
-            ))}
+            {loading ? (
+              <>
+                <StatCardSkeleton />
+                <StatCardSkeleton />
+                <StatCardSkeleton />
+              </>
+            ) : (
+              stats.map((stat, index) => (
+                <div key={index} className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                  <p className="text-sm text-gray-600 mb-1">{stat.label}</p>
+                  <p className={`text-3xl font-bold text-${stat.color}-600`}>{stat.value}</p>
+                </div>
+              ))
+            )}
           </div>
 
           {/* Action Button */}
@@ -253,9 +272,19 @@ export default function DashboardPasien() {
 
           {/* Mahasiswa List */}
           <div>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Mahasiswa FKG Tersedia ({mahasiswaList.length})</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-4">
+              Mahasiswa FKG Tersedia {loading ? '' : `(${mahasiswaList.length})`}
+            </h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {mahasiswaList.map((mahasiswa) => (
+              {loading ? (
+                <>
+                  <CardSkeleton />
+                  <CardSkeleton />
+                  <CardSkeleton />
+                  <CardSkeleton />
+                </>
+              ) : (
+                mahasiswaList.map((mahasiswa) => (
                 <div key={mahasiswa.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition">
                   {/* Header */}
                   <div className="flex items-start justify-between mb-4">
@@ -314,7 +343,8 @@ export default function DashboardPasien() {
                     </a>
                   </div>
                 </div>
-              ))}
+                ))
+              )}
             </div>
 
             {/* Empty State (jika tidak ada hasil) */}

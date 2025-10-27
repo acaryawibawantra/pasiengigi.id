@@ -49,7 +49,7 @@ export default function CreatePostPage() {
       setIsSubmitting(false);
       // Redirect ke my-posts
       // router.push('/dashboard/mahasiswa/my-posts');
-    }, 1500);
+    }, 500);
   };
 
   const caseTypes = [

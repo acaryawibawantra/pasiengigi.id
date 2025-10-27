@@ -190,7 +190,7 @@ export default function ProfilePasienPage() {
               </span>
               <p className="text-sm text-gray-600">Diposting: {activeComplaint.postedDate}</p>
               <p className="text-sm text-gray-600 mb-4">Peminat: {activeComplaint.interestedMahasiswa} Mahasiswa</p>
-              <Link href={`/dashboard/pasien/keluhan/${activeComplaint.id}`}>
+              <Link href={`/dashboard/pasien/complaints/${activeComplaint.id}`}>
                 <button className="w-full px-4 py-2 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 transition font-medium text-sm">
                   Lihat Detail Keluhan
                 </button>

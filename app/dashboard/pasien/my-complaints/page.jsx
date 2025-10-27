@@ -1,10 +1,14 @@
 'use client';
+import { useRouter } from 'next/navigation';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Heart, ArrowLeft, Calendar, Edit, Trash2, Eye, CheckCircle, Clock, AlertCircle, Image as ImageIcon } from 'lucide-react';
 import Link from 'next/link';
+import { CardSkeleton, StatCardSkeleton, PageHeaderSkeleton } from '@/components/ui';
 
 export default function MyComplaintsPage() {
+  const [loading, setLoading] = useState(true);
+  
   // Dummy data keluhan pasien (nanti dari backend)
   const [myComplaints, setMyComplaints] = useState([
     {
@@ -44,6 +48,15 @@ export default function MyComplaintsPage() {
       interestedMahasiswa: 2
     }
   ]);
+
+  // Simulate loading
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 500); // 0.5 second loading simulation
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleDelete = (id) => {
     if (confirm('Apakah Anda yakin ingin menghapus keluhan ini?')) {
@@ -112,29 +125,43 @@ export default function MyComplaintsPage() {
 
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center space-x-2 mb-4">
-            <Heart className="w-8 h-8 text-teal-500" />
-            <span className="text-2xl font-bold text-teal-600">PasienGigi.id</span>
+        {loading ? (
+          <PageHeaderSkeleton />
+        ) : (
+          <div className="mb-8">
+            <div className="flex items-center space-x-2 mb-4">
+              <Heart className="w-8 h-8 text-teal-500" />
+              <span className="text-2xl font-bold text-teal-600">PasienGigi.id</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Keluhan Saya</h1>
+            <p className="text-gray-600">Lihat dan kelola semua keluhan gigi Anda</p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Keluhan Saya</h1>
-          <p className="text-gray-600">Lihat dan kelola semua keluhan gigi Anda</p>
-        </div>
+        )}
 
         {/* Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-            <p className="text-sm text-gray-600 mb-1">Aktif</p>
-            <p className="text-3xl font-bold text-green-600">{activeComplaints}</p>
-          </div>
-          <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-            <p className="text-sm text-gray-600 mb-1">Sudah Match</p>
-            <p className="text-3xl font-bold text-blue-600">{matchedComplaints}</p>
-          </div>
-          <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-            <p className="text-sm text-gray-600 mb-1">Selesai</p>
-            <p className="text-3xl font-bold text-purple-600">{completedComplaints}</p>
-          </div>
+          {loading ? (
+            <>
+              <StatCardSkeleton />
+              <StatCardSkeleton />
+              <StatCardSkeleton />
+            </>
+          ) : (
+            <>
+              <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                <p className="text-sm text-gray-600 mb-1">Aktif</p>
+                <p className="text-3xl font-bold text-green-600">{activeComplaints}</p>
+              </div>
+              <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                <p className="text-sm text-gray-600 mb-1">Sudah Match</p>
+                <p className="text-3xl font-bold text-blue-600">{matchedComplaints}</p>
+              </div>
+              <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                <p className="text-sm text-gray-600 mb-1">Selesai</p>
+                <p className="text-3xl font-bold text-purple-600">{completedComplaints}</p>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Action Button */}
@@ -148,7 +175,13 @@ export default function MyComplaintsPage() {
 
         {/* Complaints List */}
         <div className="space-y-4">
-          {myComplaints.length === 0 ? (
+          {loading ? (
+            <>
+              <CardSkeleton />
+              <CardSkeleton />
+              <CardSkeleton />
+            </>
+          ) : myComplaints.length === 0 ? (
             <div className="bg-white rounded-xl shadow-sm p-12 text-center">
               <AlertCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">Belum Ada Keluhan</h3>
