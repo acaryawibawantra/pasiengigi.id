@@ -1,14 +1,12 @@
 'use client';
 
-import { useState, useEffect, use } from 'react';
+import { useState, useEffect } from 'react';
 import { Heart, ArrowLeft, FileText, MapPin, Calendar, Users, CheckCircle, AlertCircle, Upload, X, Image as ImageIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 export default function EditPostPage({ params }) {
   const router = useRouter();
-  const resolvedParams = use(params);
-  const postId = resolvedParams.id;
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
@@ -33,7 +31,7 @@ export default function EditPostPage({ params }) {
     setTimeout(() => {
       // Data dummy (nanti diganti dengan fetch dari API)
       const postData = {
-        id: postId,
+        id: params.id,
         title: 'Butuh Pasien Karies Profunda',
         needCase: 'Karies (Gigi Berlubang)',
         description: 'Mencari pasien dengan karies profunda untuk praktek konservasi gigi. Diutamakan gigi geraham dengan lubang cukup besar.',
@@ -86,7 +84,7 @@ export default function EditPostPage({ params }) {
       
       setIsLoading(false);
     }, 500);
-  }, [postId]);
+  }, [params.id]);
 
   const handleInputChange = (e) => {
     setFormData({

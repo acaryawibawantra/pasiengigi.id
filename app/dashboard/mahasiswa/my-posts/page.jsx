@@ -1,13 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Heart, ArrowLeft, Calendar, MapPin, Edit, Trash2, Eye, CheckCircle, Clock, XCircle } from 'lucide-react';
 import Link from 'next/link';
-import { CardSkeleton, StatCardSkeleton, PageHeaderSkeleton } from '@/components/ui';
 
 export default function MyPostsPage() {
-  const [loading, setLoading] = useState(true);
-  
   // Dummy data posting mahasiswa (nanti dari backend)
   const [myPosts, setMyPosts] = useState([
     {
@@ -45,10 +42,12 @@ export default function MyPostsPage() {
       interestedCount: 2
     }
   ]);
-  const [toast, setToast] = useState({ visible: false, type: 'success', message: '' });
-  const showToast = (message, type = 'success') => {
-    setToast({ visible: true, type, message });
-    setTimeout(() => setToast(prev => ({ ...prev, visible: false })), 2000);
+
+  const handleDelete = (id) => {
+    if (confirm('Apakah Anda yakin ingin menghapus posting ini?')) {
+      setMyPosts(myPosts.filter(post => post.id !== id));
+      alert('Posting berhasil dihapus!');
+    }
   };
 
   const getStatusBadge = (status) => {
@@ -79,24 +78,8 @@ export default function MyPostsPage() {
     }
   };
 
-  // Simulate loading
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 500); // 0.5 second loading simulation
-
-    return () => clearTimeout(timer);
-  }, []);
-
   const activePosts = myPosts.filter(p => p.status === 'active').length;
   const matchedPosts = myPosts.filter(p => p.status === 'matched').length;
-
-  const handleDelete = (id) => {
-    if (confirm('Apakah Anda yakin ingin menghapus posting ini?')) {
-      setMyPosts(myPosts.filter(post => post.id !== id));
-      showToast('Posting berhasil dihapus', 'success');
-    }
-  };
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-5">
@@ -113,43 +96,29 @@ export default function MyPostsPage() {
 
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        {loading ? (
-          <PageHeaderSkeleton />
-        ) : (
-          <div className="mb-8">
-            <div className="flex items-center space-x-2 mb-4">
-              <Heart className="w-8 h-8 text-blue-500" />
-              <span className="text-2xl font-bold text-blue-600">PasienGigi.id</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Posting Saya</h1>
-            <p className="text-gray-600">Kelola semua posting kebutuhan pasien Anda</p>
+        <div className="mb-8">
+          <div className="flex items-center space-x-2 mb-4">
+            <Heart className="w-8 h-8 text-blue-500" />
+            <span className="text-2xl font-bold text-blue-600">PasienGigi.id</span>
           </div>
-        )}
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Posting Saya</h1>
+          <p className="text-gray-600">Kelola semua posting kebutuhan pasien Anda</p>
+        </div>
 
         {/* Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          {loading ? (
-            <>
-              <StatCardSkeleton />
-              <StatCardSkeleton />
-              <StatCardSkeleton />
-            </>
-          ) : (
-            <>
-              <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-                <p className="text-sm text-gray-600 mb-1">Total Posting</p>
-                <p className="text-3xl font-bold text-blue-600">{myPosts.length}</p>
-              </div>
-              <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-                <p className="text-sm text-gray-600 mb-1">Aktif</p>
-                <p className="text-3xl font-bold text-green-600">{activePosts}</p>
-              </div>
-              <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-                <p className="text-sm text-gray-600 mb-1">Sudah Match</p>
-                <p className="text-3xl font-bold text-purple-600">{matchedPosts}</p>
-              </div>
-            </>
-          )}
+          <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+            <p className="text-sm text-gray-600 mb-1">Total Posting</p>
+            <p className="text-3xl font-bold text-blue-600">{myPosts.length}</p>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+            <p className="text-sm text-gray-600 mb-1">Aktif</p>
+            <p className="text-3xl font-bold text-green-600">{activePosts}</p>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+            <p className="text-sm text-gray-600 mb-1">Sudah Match</p>
+            <p className="text-3xl font-bold text-purple-600">{matchedPosts}</p>
+          </div>
         </div>
 
         {/* Action Button */}
@@ -163,13 +132,7 @@ export default function MyPostsPage() {
 
         {/* Posts List */}
         <div className="space-y-4">
-          {loading ? (
-            <>
-              <CardSkeleton />
-              <CardSkeleton />
-              <CardSkeleton />
-            </>
-          ) : myPosts.length === 0 ? (
+          {myPosts.length === 0 ? (
             <div className="bg-white rounded-xl shadow-sm p-12 text-center">
               <Clock className="w-16 h-16 text-gray-300 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">Belum Ada Posting</h3>
@@ -262,15 +225,6 @@ export default function MyPostsPage() {
           )}
         </div>
       </div>
-      {toast.visible && (
-        <div
-          className={`fixed bottom-6 right-6 px-4 py-3 rounded-lg shadow-lg text-white ${
-            toast.type === 'success' ? 'bg-green-600' : 'bg-red-600'
-          }`}
-        >
-          {toast.message}
-        </div>
-      )}
     </div>
   );
 }
